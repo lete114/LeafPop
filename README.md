@@ -12,6 +12,10 @@ Felling a tree usually means staring at the same leaves for the next two minutes
 
 > 0.1.0 · Sunrise 26.3 · native Rust · client and server
 
+## Screenshots
+
+![After chopping, and the same crown two seconds later](page/before-after.png)
+
 ## What it does
 
 - Watches for a player breaking a log, or any other block that counts as leaf support.
