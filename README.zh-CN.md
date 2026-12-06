@@ -14,7 +14,9 @@
 
 ## 截图
 
-![砍完树时，以及两秒后的同一片树冠](page/before-after.png)
+![刚砍完树时，树冠还是完整的](page/after-chopping.png)
+
+![两秒之后，叶子已经明显变稀](page/leaves-decaying.png)
 
 ## 它做什么
 

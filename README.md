@@ -14,7 +14,9 @@ Felling a tree usually means staring at the same leaves for the next two minutes
 
 ## Screenshots
 
-![After chopping, and the same crown two seconds later](page/before-after.png)
+![Right after the trunk is broken, the crown is still full](page/after-chopping.png)
+
+![Two seconds later, the leaves are thinning out](page/leaves-decaying.png)
 
 ## What it does
 

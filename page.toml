@@ -24,5 +24,9 @@ issues = "https://github.com/lete114/LeafPop/issues"
 categories = ["game-mechanics", "utility"]
 
 [[screenshots]]
-path = "page/before-after.png"
-caption = "The tree just after the trunk is broken, and the same crown two seconds later"
+path = "page/after-chopping.png"
+caption = "Right after the trunk is broken: the crown is still full"
+
+[[screenshots]]
+path = "page/leaves-decaying.png"
+caption = "Two seconds later: the leaves are thinning out"
