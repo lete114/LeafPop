@@ -1,0 +1,8 @@
+{
+  "lete114_leaf_pop.setting.enabled": "启用树叶腐烂",
+  "lete114_leaf_pop.setting.enabled.tooltip": "关闭后，树叶的腐烂方式与原版一致。",
+  "lete114_leaf_pop.setting.delay_ticks": "破坏后等待",
+  "lete114_leaf_pop.setting.delay_ticks.tooltip": "同一区域最后一次破坏后，等待多久开始检查树叶；20 刻约 1 秒。",
+  "lete114_leaf_pop.setting.leaves_per_tick": "腐烂速度",
+  "lete114_leaf_pop.setting.leaves_per_tick.tooltip": "每游戏刻最多处理多少片已到腐烂时间的树叶；越高越快，但落叶更集中。"
+}

@@ -1,0 +1,13 @@
+id = "lete114_leaf_pop"
+name = "LeafPop"
+version = "0.1.0"
+description = "Chop the tree. Pop the leaves. After a player breaks a log or another leaf-supporting block, natural leaves that lost their support decay quickly in batches; leaves still supported by nearby logs are kept."
+authors = ["lete114"]
+license = "MIT"
+api = "0.2"
+side = "both"
+capabilities = ["registries"]
+
+[native]
+game = "26.3"
+sunrise = "94256510f74e6843754e0a93fd9e4da7e45b1056"

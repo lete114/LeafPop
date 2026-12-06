@@ -1,0 +1,9 @@
+summary = "Natural leaves that lost their log decay quickly instead of lingering."
+description = """
+After a player breaks a log, LeafPop finds the natural leaves that no longer have a log nearby and decays them in small random batches, so a felled tree clears in about a second instead of waiting for random ticks. Leaves still supported by any nearby log stay, player-placed leaves are never touched, and unloaded chunks are skipped. It works alone or alongside ChopPop.
+"""
+categories = ["game-mechanics", "utility"]
+
+[[screenshots]]
+path = "page/before-after.png"
+caption = "After chopping, and the same crown two seconds later"

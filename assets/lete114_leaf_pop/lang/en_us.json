@@ -1,0 +1,8 @@
+{
+  "lete114_leaf_pop.setting.enabled": "Enable leaf decay",
+  "lete114_leaf_pop.setting.enabled.tooltip": "When off, leaves decay exactly like vanilla.",
+  "lete114_leaf_pop.setting.delay_ticks": "Delay after breaking",
+  "lete114_leaf_pop.setting.delay_ticks.tooltip": "How long to wait after the last break in an area before checking leaves; 20 ticks is about one second.",
+  "lete114_leaf_pop.setting.leaves_per_tick": "Decay speed",
+  "lete114_leaf_pop.setting.leaves_per_tick.tooltip": "Maximum number of leaves ready to decay processed per game tick; higher is faster, but leaves fall in denser bursts."
+}
