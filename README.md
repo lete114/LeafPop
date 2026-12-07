@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Sunrise 26.3](https://img.shields.io/badge/Sunrise-26.3-6f42c1.svg)](https://playsunrise.net)
-[![Version](https://img.shields.io/badge/version-0.1.1-blue.svg)](sunrise-mod.toml)
+[![Version](https://img.shields.io/badge/version-0.1.2-blue.svg)](sunrise-mod.toml)
 
 **Chop the tree. Pop the leaves.**
 
@@ -10,7 +10,7 @@ Felling a tree usually means staring at the same leaves for the next two minutes
 
 **English** · [简体中文](README.zh-CN.md)
 
-> 0.1.1 · Sunrise 26.3 · native Rust · client and server
+> 0.1.2 · Sunrise 26.3 · native Rust · client and server
 
 ## Screenshots
 
@@ -89,6 +89,7 @@ Settings are stored in `sunrise-mods/.sunrise-mod-data/lete114_leaf_pop/`, one f
 - Non-player removals do not start a session.
 - Very large crowns are capped; the rest waits for vanilla decay.
 - Leaves in unloaded chunks wait for vanilla or for the next player break.
+- A player keeps at most 4 areas waiting at once, and the server 64. Breaking a fifth separate tree drops the oldest waiting area, which then falls back to vanilla decay.
 
 ## Development
 

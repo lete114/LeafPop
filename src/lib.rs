@@ -29,7 +29,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use mod_api::*;
 
-use config::MAX_LOGS_PER_SESSION;
+use config::{MAX_LOGS_PER_SESSION, MAX_SESSIONS, MAX_SESSIONS_PER_PLAYER};
 use scanner::scan_candidates;
 use scheduler::{DecayMode, DecayQueue, ScheduledLeaf, random_delay};
 use support::SupportVerdict;
@@ -85,7 +85,7 @@ impl Hooks for FastLeafDecay {
         let now = self.tick.load(Ordering::Relaxed);
         let player_id = player.uuid();
         let pos = event.pos;
-        let mut sessions = self.sessions.lock().unwrap();
+        let mut sessions = self.sessions.lock().unwrap_or_else(|e| e.into_inner());
 
         if let Some(session) = sessions.iter_mut().find(|session| {
             session.player == player_id
@@ -99,13 +99,16 @@ impl Hooks for FastLeafDecay {
             // A new break may change nearby leaf distances; scan again after the delay.
             session.phase = Phase::Waiting;
         } else {
-            sessions.push(Session {
-                player: player_id,
-                level,
-                logs: vec![pos],
-                last_break: now,
-                phase: Phase::Waiting,
-            });
+            push_session(
+                &mut sessions,
+                Session {
+                    player: player_id,
+                    level,
+                    logs: vec![pos],
+                    last_break: now,
+                    phase: Phase::Waiting,
+                },
+            );
         }
         Flow::Continue
     }
@@ -130,7 +133,7 @@ impl Hooks for FastLeafDecay {
 impl FastLeafDecay {
     fn advance(&self, host: &mut dyn ServerHost) {
         let options = config::options(host);
-        let mut sessions = self.sessions.lock().unwrap();
+        let mut sessions = self.sessions.lock().unwrap_or_else(|e| e.into_inner());
         if !options.enabled {
             sessions.clear();
             return;
@@ -186,6 +189,63 @@ impl FastLeafDecay {
             }
         }
     }
+}
+
+/// Adds a session, dropping the oldest ones when a player or the server is at
+/// the fixed bounds. Normal play stays far below them; scattered breaks from a
+/// creative player otherwise leave one scan per area pending.
+fn push_session(sessions: &mut Vec<Session>, session: Session) {
+    let player = session.player;
+    while sessions
+        .iter()
+        .filter(|other| other.player == player)
+        .count()
+        >= MAX_SESSIONS_PER_PLAYER
+    {
+        let Some(oldest) = oldest_index(sessions, |other| other.player == player) else {
+            break;
+        };
+        sessions.swap_remove(oldest);
+    }
+    trim_to(sessions, MAX_SESSIONS);
+    sessions.push(session);
+}
+
+/// Drops the sessions that have gone longest without a break until fewer than
+/// `limit` remain, leaving room for the caller's next push.
+fn trim_to(sessions: &mut Vec<Session>, limit: usize) {
+    // A zero limit would loop forever without a session to drop.
+    if limit == 0 {
+        sessions.clear();
+        return;
+    }
+    while sessions.len() >= limit {
+        match oldest_of(sessions.iter().map(|session| session.last_break)) {
+            Some(oldest) => {
+                sessions.swap_remove(oldest);
+            }
+            None => break,
+        }
+    }
+}
+
+/// Index of the matching session that has gone the longest without a break.
+fn oldest_index(sessions: &[Session], matches: impl Fn(&Session) -> bool) -> Option<usize> {
+    let breaks: Vec<u64> = sessions
+        .iter()
+        .filter(|session| matches(session))
+        .map(|session| session.last_break)
+        .collect();
+    oldest_of(breaks.into_iter())
+}
+
+/// Index of the smallest value, the earliest break, in an iterator of break
+/// ticks. Kept free of `Session` so the eviction order is unit-testable.
+fn oldest_of(breaks: impl Iterator<Item = u64>) -> Option<usize> {
+    breaks
+        .enumerate()
+        .min_by_key(|(index, last_break)| (*last_break, *index))
+        .map(|(index, _)| index)
 }
 
 /// Scans and queues the current session. Returns true when nothing is queued.
@@ -332,6 +392,27 @@ fn random_ticks_enabled(host: &dyn Host, level: LevelRef) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn eviction_picks_the_earliest_break() {
+        assert_eq!(oldest_of([5u64, 1, 9, 3].into_iter()), Some(1));
+        assert_eq!(oldest_of([7u64, 7].into_iter()), Some(0));
+        assert_eq!(oldest_of(std::iter::empty()), None);
+    }
+
+    #[test]
+    fn trim_leaves_room_for_the_next_push() {
+        // Mirrors `trim_to` without a `LevelRef`: keep trimming while at or over
+        // the limit, so the caller's push lands below it.
+        let mut breaks: Vec<u64> = (0..MAX_SESSIONS as u64 + 5).collect();
+        while breaks.len() >= MAX_SESSIONS {
+            let oldest = oldest_of(breaks.iter().copied()).expect("non-empty");
+            breaks.swap_remove(oldest);
+        }
+        assert_eq!(breaks.len(), MAX_SESSIONS - 1);
+        assert!(!breaks.contains(&0));
+        assert!(breaks.contains(&(MAX_SESSIONS as u64 + 4)));
+    }
 
     #[test]
     fn group_uses_the_fixed_cube_radius() {

@@ -20,6 +20,11 @@ pub(crate) const DEFAULT_LEAVES_PER_TICK: usize = 12;
 
 /// Upper bound on stored log positions in one session.
 pub(crate) const MAX_LOGS_PER_SESSION: usize = 256;
+/// Upper bound on live sessions in total. Each one scans its own area once the
+/// delay passes, so an unbounded count would let scattered breaks pile up work.
+pub(crate) const MAX_SESSIONS: usize = 64;
+/// Upper bound on live sessions opened by one player.
+pub(crate) const MAX_SESSIONS_PER_PLAYER: usize = 4;
 /// Upper bound on leaves queued by one scan.
 pub(crate) const MAX_PENDING_LEAVES: usize = 4096;
 /// Upper bound exposed for the per-tick processing setting.
@@ -113,5 +118,17 @@ mod tests {
         assert_eq!(MAX_DECAY_DELAY, 20);
         assert_eq!(DEFAULT_DELAY_TICKS, 10);
         assert_eq!(DEFAULT_LEAVES_PER_TICK, 12);
+        assert_eq!(MAX_LOGS_PER_SESSION, 256);
+        assert_eq!(MAX_SESSIONS, 64);
+        assert_eq!(MAX_SESSIONS_PER_PLAYER, 4);
+    }
+
+    #[test]
+    fn session_bounds_are_internally_consistent() {
+        // The per-player bound is never the stricter one on its own, and the
+        // global bound leaves room for more than one player.
+        assert!(MAX_SESSIONS_PER_PLAYER >= 1);
+        assert!(MAX_SESSIONS >= MAX_SESSIONS_PER_PLAYER);
+        assert!(MAX_SESSIONS > 1);
     }
 }

@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![Sunrise 26.3](https://img.shields.io/badge/Sunrise-26.3-6f42c1.svg)](https://playsunrise.net)
-[![Version](https://img.shields.io/badge/version-0.1.1-blue.svg)](sunrise-mod.toml)
+[![Version](https://img.shields.io/badge/version-0.1.2-blue.svg)](sunrise-mod.toml)
 
 **树倒了，叶子跟着落。**
 
@@ -10,7 +10,7 @@
 
 **简体中文** · [English](README.md)
 
-> 0.1.1 · Sunrise 26.3 · 原生 Rust · 客户端与服务端
+> 0.1.2 · Sunrise 26.3 · 原生 Rust · 客户端与服务端
 
 ## 截图
 
@@ -89,6 +89,7 @@ cargo sunrise-mod build
 - 非玩家造成的方块移除不会触发。
 - 特别大的树冠有上限，剩下的交给原版腐烂。
 - 未加载区块里的叶子只能等原版或下一次玩家砍树。
+- 每个玩家最多同时挂 4 个待处理区域，整台服务器最多 64 个。去砍第 5 棵不相干的树时，最旧的那个区域会被丢掉，那片树叶就交还给原版随机腐烂。
 
 ## 开发
 
