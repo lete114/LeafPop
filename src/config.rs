@@ -22,7 +22,9 @@ pub(crate) const DEFAULT_LEAVES_PER_TICK: usize = 12;
 pub(crate) const MAX_LOGS_PER_SESSION: usize = 256;
 /// Upper bound on live sessions in total. Each one scans its own area once the
 /// delay passes, so an unbounded count would let scattered breaks pile up work.
-pub(crate) const MAX_SESSIONS: usize = 64;
+/// Big enough that a busy server never reaches it in normal play, small enough
+/// that a burst of scattered breaks still cannot pile up unbounded work.
+pub(crate) const MAX_SESSIONS: usize = 512;
 /// Upper bound on live sessions opened by one player.
 pub(crate) const MAX_SESSIONS_PER_PLAYER: usize = 4;
 /// Upper bound on leaves queued by one scan.
@@ -119,7 +121,7 @@ mod tests {
         assert_eq!(DEFAULT_DELAY_TICKS, 10);
         assert_eq!(DEFAULT_LEAVES_PER_TICK, 12);
         assert_eq!(MAX_LOGS_PER_SESSION, 256);
-        assert_eq!(MAX_SESSIONS, 64);
+        assert_eq!(MAX_SESSIONS, 512);
         assert_eq!(MAX_SESSIONS_PER_PLAYER, 4);
     }
 
