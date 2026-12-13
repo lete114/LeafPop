@@ -10,7 +10,7 @@
 
 **简体中文** · [English](README.md)
 
-> 0.1.3 · Sunrise 26.3 · 原生 Rust · 客户端与服务端
+> 0.1.3 · Sunrise 26.3 · 原生 Rust · 服务端
 
 ## 截图
 
@@ -30,7 +30,7 @@
 
 ### 玩家
 
-LeafPop 是 Sunrise 原生模组，不是 Java 模组。可以从 [Sunrise 模组注册表](https://playsunrise.net/mods) 安装，或者把发布页的 `.smod` 放进实例，然后在 **选项 > 模组** 里启用。不需要 Fabric、Forge 或 NeoForge。
+LeafPop 是 Sunrise 原生模组，不是 Java 模组。它装在服务端，所以放法跟着世界走：单人游戏放进自己的实例，专用服务器就放在服务器上。可以从 [Sunrise 模组注册表](https://playsunrise.net/mods) 安装，或者把发布页的 `.smod` 放进对应位置，然后在 **选项 > 模组** 里启用。连进已经装了 LeafPop 的服务器的玩家不需要自己装。不需要 Fabric、Forge 或 NeoForge。
 
 没有激活键。模组启用后，正常砍树就会触发。
 
@@ -64,11 +64,11 @@ cargo sunrise-mod build
 | 破坏后等待 | 10 tick | 同一区域最后一次破坏之后等多久再开始检查。1–100 tick，20 tick 就是 1 秒。 |
 | 腐烂速度 | 12 | 每个服务器 tick 最多处理多少片到时间的叶子。1–16，越大越快，但叶子会成团掉。 |
 
-设置存在 `sunrise-mods/.sunrise-mod-data/lete114_leaf_pop/` 下，一个键一个文件。专用服务器没有设置界面，直接改这些文件。
+设置存在 `sunrise-mods/.sunrise-mod-data/lete114_leaf_pop/` 下，一个键一个文件。因为模组装在服务端，**选项 > 模组** 里显示的是服务端的值，改了也写回服务端，所以连进来的客户端就能调。直接改这些文件也可以，比如服务器还没人进的时候。
 
 ## 兼容性
 
-- Sunrise 26.3，原生模组 API 0.2；单人和服务器都能用。
+- Sunrise 26.3，原生模组 API 0.2；装在服务端，单人、局域网世界和专用服务器都能用。连进来的客户端不需要装。
 - 不需要 Java 模组加载器。
 - 原版随机刻照常跑。LeafPop 没有关掉正常的树叶腐烂，只是让失去支撑的叶子早点结束。
 - `randomTickSpeed = 0` 时强制腐烂也会停。随机刻关了，模组就不去动世界。

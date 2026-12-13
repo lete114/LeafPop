@@ -10,7 +10,7 @@ Felling a tree usually means staring at the same leaves for the next two minutes
 
 **English** · [简体中文](README.zh-CN.md)
 
-> 0.1.3 · Sunrise 26.3 · native Rust · client and server
+> 0.1.3 · Sunrise 26.3 · native Rust · server side
 
 ## Screenshots
 
@@ -30,7 +30,7 @@ Felling a tree usually means staring at the same leaves for the next two minutes
 
 ### Players
 
-LeafPop is a Sunrise native mod, not a Java mod. Install it from the [Sunrise mod registry](https://playsunrise.net/mods) or unpack the released `.smod` into your instance, then turn it on in **Options > Mods**. Fabric, Forge and NeoForge are not involved.
+LeafPop is a Sunrise native mod, not a Java mod. It runs on the server side, so install it where the world runs: into your instance for single-player, or onto the dedicated server. Install it from the [Sunrise mod registry](https://playsunrise.net/mods) or unpack the released `.smod`, then turn it on in **Options > Mods**. Players joining a server that has LeafPop do not need to install it. Fabric, Forge and NeoForge are not involved.
 
 There is no activation key. Once the mod is on, it works whenever you break a log.
 
@@ -64,11 +64,11 @@ A few things worth knowing:
 | Delay after breaking | 10 ticks | How long to wait after the last break in an area. 1–100 ticks; 20 ticks is one second. |
 | Decay speed | 12 | How many ready leaves are processed per server tick. 1–16; higher is faster, but leaves fall in bigger clumps. |
 
-Settings are stored in `sunrise-mods/.sunrise-mod-data/lete114_leaf_pop/`, one file per key. Dedicated servers do not have the settings screen, so edit the files there.
+Settings are stored in `sunrise-mods/.sunrise-mod-data/lete114_leaf_pop/`, one file per key. Because the mod is server side only, the **Options > Mods** screen shows the server's values and writes them there, so you can change them from any connected client. Editing the files directly works too, for example on a server before anyone joins.
 
 ## Compatibility
 
-- Sunrise 26.3, native mod API 0.2. Works in single-player and on servers.
+- Sunrise 26.3, native mod API 0.2. Runs on the server side, in single-player, on a LAN world and on a dedicated server. A client that joins does not need it.
 - No Java mod loader needed.
 - Vanilla random ticks still run. LeafPop does not disable normal leaf decay; it just makes the unsupported leaves finish sooner.
 - With `randomTickSpeed = 0`, forced decay is off too. The mod leaves the world alone.
