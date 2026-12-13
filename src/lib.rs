@@ -202,7 +202,7 @@ fn push_session(sessions: &mut Vec<Session>, session: Session) {
         .count()
         >= MAX_SESSIONS_PER_PLAYER
     {
-        let Some(oldest) = oldest_index(sessions, |other| other.player == player) else {
+        let Some(oldest) = oldest_index(sessions, player) else {
             break;
         };
         sessions.swap_remove(oldest);
@@ -229,14 +229,32 @@ fn trim_to(sessions: &mut Vec<Session>, limit: usize) {
     }
 }
 
-/// Index of the matching session that has gone the longest without a break.
-fn oldest_index(sessions: &[Session], matches: impl Fn(&Session) -> bool) -> Option<usize> {
-    let breaks: Vec<u64> = sessions
-        .iter()
-        .filter(|session| matches(session))
-        .map(|session| session.last_break)
-        .collect();
-    oldest_of(breaks.into_iter())
+/// Index into `sessions` of the oldest session of player `player`. The index is
+/// into the whole list, not into the filtered subset: `push_session` removes it
+/// from the whole list, so filtering must not renumber it.
+fn oldest_index(sessions: &[Session], player: u128) -> Option<usize> {
+    oldest_for_player(
+        sessions
+            .iter()
+            .enumerate()
+            .map(|(index, session)| (index, session.player, session.last_break)),
+        |other| other == player,
+    )
+}
+
+/// Oldest session of one player, as an index into the full list.
+///
+/// `matches` decides the player; `rows` carries every session's position in the
+/// full list. Filtering happens here and the surviving positions are returned
+/// unchanged, so callers can remove them from the whole list. Kept free of
+/// `Session` so the cross-player case is unit-testable.
+fn oldest_for_player<I>(rows: I, matches: impl Fn(u128) -> bool) -> Option<usize>
+where
+    I: Iterator<Item = (usize, u128, u64)>,
+{
+    rows.filter(|(_, player, _)| matches(*player))
+        .min_by_key(|(index, _, last_break)| (*last_break, *index))
+        .map(|(index, _, _)| index)
 }
 
 /// Index of the smallest value, the earliest break, in an iterator of break
@@ -398,6 +416,65 @@ mod tests {
         assert_eq!(oldest_of([5u64, 1, 9, 3].into_iter()), Some(1));
         assert_eq!(oldest_of([7u64, 7].into_iter()), Some(0));
         assert_eq!(oldest_of(std::iter::empty()), None);
+    }
+
+    #[test]
+    fn eviction_never_reaches_a_session_of_another_player() {
+        // The shape reported in issue #1: player A holds index 0, player B holds
+        // 1..=4. B's oldest is the first of B's filtered list, so a filtered
+        // index would drop A's session at index 0 instead of B's at index 1.
+        const A: u128 = 1;
+        const B: u128 = 2;
+        let rows = [
+            (0usize, A, 10u64),
+            (1, B, 20),
+            (2, B, 21),
+            (3, B, 22),
+            (4, B, 23),
+        ];
+
+        assert_eq!(
+            oldest_for_player(rows.into_iter(), |player| player == B),
+            Some(1)
+        );
+        assert_eq!(
+            oldest_for_player(rows.into_iter(), |player| player == A),
+            Some(0)
+        );
+        assert_eq!(oldest_for_player(rows.into_iter(), |_| false), None);
+    }
+
+    #[test]
+    fn eviction_keeps_full_list_positions_after_removal() {
+        // swap_remove on the full list moves the last element into the hole, so
+        // positions are recomputed each round, never reused from an earlier one.
+        const A: u128 = 1;
+        const B: u128 = 2;
+        let mut rows: Vec<(usize, u128, u64)> =
+            vec![(0, A, 10), (1, B, 20), (2, B, 21), (3, B, 22), (4, B, 23)];
+        loop {
+            let owned = rows.len();
+            if rows.iter().filter(|(_, player, _)| *player == B).count() < MAX_SESSIONS_PER_PLAYER {
+                break;
+            }
+            let rows_now: Vec<(usize, u128, u64)> = rows
+                .iter()
+                .enumerate()
+                .map(|(index, &(_, player, last_break))| (index, player, last_break))
+                .collect();
+            let oldest =
+                oldest_for_player(rows_now.into_iter(), |player| player == B).expect("non-empty");
+            rows.swap_remove(oldest);
+            assert_eq!(rows.len(), owned - 1);
+        }
+        assert!(
+            rows.iter().any(|(_, player, _)| *player == A),
+            "player A's session must survive"
+        );
+        assert_eq!(
+            rows.iter().filter(|(_, player, _)| *player == B).count(),
+            MAX_SESSIONS_PER_PLAYER - 1
+        );
     }
 
     #[test]
